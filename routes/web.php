@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BukuController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\KategoriController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PeminjamanController;
 
 Route::get('/', function () {
     $user = Auth::user();
@@ -45,6 +48,10 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::resource('kategori', KategoriController::class);
+        Route::resource('buku', BukuController::class);
+        Route::resource('peminjaman', PeminjamanController::class)->only(['index', 'create', 'store', 'show', 'destroy']);
+        Route::post('/peminjaman/{peminjaman}/kembalikan', [PeminjamanController::class, 'kembalikan'])->name('peminjaman.kembalikan');
     });
 
 Route::middleware(['auth', 'role:anggota'])
@@ -52,4 +59,6 @@ Route::middleware(['auth', 'role:anggota'])
     ->name('anggota.')
     ->group(function () {
         Route::get('/dashboard', [DashboardController::class, 'anggota'])->name('dashboard');
+        Route::get('/katalog', [BukuController::class, 'katalog'])->name('katalog');
+        Route::get('/katalog/{buku}', [BukuController::class, 'show'])->name('katalog.show');
     });

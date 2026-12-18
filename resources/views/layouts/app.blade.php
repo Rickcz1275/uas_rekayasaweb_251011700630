@@ -18,20 +18,36 @@
             </button>
             <div class="collapse navbar-collapse" id="mainNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    @auth
-                        @if (auth()->user()->isAdmin())
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
-                                   href="{{ route('admin.dashboard') }}">Dashboard Admin</a>
-                            </li>
-                        @else
-                            <li class="nav-item">
-                                <a class="nav-link {{ request()->routeIs('anggota.dashboard') ? 'active' : '' }}"
-                                   href="{{ route('anggota.dashboard') }}">Dashboard Anggota</a>
-                            </li>
-                        @endif
-                    @endauth
-                </ul>
+    @auth
+        @if (auth()->user()->isAdmin())
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}"
+                   href="{{ route('admin.dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.kategori.*') ? 'active' : '' }}"
+                   href="{{ route('admin.kategori.index') }}">Kategori</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.buku.*') ? 'active' : '' }}"
+                   href="{{ route('admin.buku.index') }}">Buku</a>
+            </li>
+            <li class="nav-item">
+                 <a class="nav-link {{ request()->routeIs('admin.peminjaman.*') ? 'active' : '' }}"
+                     href="{{ route('admin.peminjaman.index') }}">Peminjaman</a>
+            </li>
+        @else
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('anggota.dashboard') ? 'active' : '' }}"
+                   href="{{ route('anggota.dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('anggota.katalog*') ? 'active' : '' }}"
+                   href="{{ route('anggota.katalog') }}">Katalog Buku</a>
+            </li>
+        @endif
+    @endauth
+</ul>
 
                 <div class="d-flex align-items-center gap-2">
                     @auth
