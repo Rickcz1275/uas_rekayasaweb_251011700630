@@ -1,0 +1,317 @@
+﻿{
+  "info": {
+    "name": "PerpusKu API v1 - UAS Rekayasa Web",
+    "description": "Koleksi Postman PerpusKu (NIM 251011700630) - Laravel 12 + Sanctum",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api/v1" },
+    { "key": "token_admin", "value": "" },
+    { "key": "token_anggota", "value": "" },
+    { "key": "buku_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth - Login Admin (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const j = pm.response.json();",
+              "  if (j.data && j.data.token) { pm.collectionVariables.set('token_admin', j.data.token); }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@perpusku.test\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      },
+      "response": [
+        {
+          "name": "200 OK - Login Admin",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Login API berhasil.\",\n  \"data\": {\n    \"token_type\": \"Bearer\",\n    \"token\": \"1|contohTokenSanctumAdmin\",\n    \"user\": { \"id\": 1, \"name\": \"Ricko Zahran Saputra\", \"email\": \"admin@perpusku.test\", \"role\": \"admin\" }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Auth - Login Anggota (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  const j = pm.response.json();",
+              "  if (j.data && j.data.token) { pm.collectionVariables.set('token_anggota', j.data.token); }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"anggota1@perpusku.test\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      },
+      "response": [
+        {
+          "name": "200 OK - Login Anggota",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Login API berhasil.\",\n  \"data\": {\n    \"token_type\": \"Bearer\",\n    \"token\": \"2|contohTokenSanctumAnggota\",\n    \"user\": { \"id\": 3, \"name\": \"Rina Lestari\", \"email\": \"anggota1@perpusku.test\", \"role\": \"anggota\" }\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "3. Buku - List Filter & Pagination (200)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/buku?q=Laravel&per_page=5"
+      },
+      "response": [
+        {
+          "name": "200 OK - Daftar Buku",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"data\": [\n    { \"id\": 1, \"kode_buku\": \"BK-001\", \"judul\": \"Belajar Laravel Modern\", \"penulis\": \"Andi Pratama\", \"stok\": 5 }\n  ],\n  \"meta\": { \"current_page\": 1, \"last_page\": 1, \"per_page\": 5, \"total\": 1 },\n  \"success\": true,\n  \"message\": \"Daftar buku berhasil diambil.\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "4. Buku - Detail (200)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/buku/1"
+      },
+      "response": [
+        {
+          "name": "200 OK - Detail Buku",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Detail buku berhasil diambil.\",\n  \"data\": { \"id\": 1, \"kode_buku\": \"BK-001\", \"judul\": \"Belajar Laravel Modern\", \"stok\": 5 }\n}"
+        }
+      ]
+    },
+    {
+      "name": "5. Buku - Tidak Ditemukan (404)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/buku/99999"
+      },
+      "response": [
+        {
+          "name": "404 Not Found",
+          "status": "Not Found",
+          "code": 404,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Data atau endpoint tidak ditemukan.\",\n  \"data\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "6. Buku - Tanpa Token (401)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/buku"
+      },
+      "response": [
+        {
+          "name": "401 Unauthorized",
+          "status": "Unauthorized",
+          "code": 401,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Tidak terautentikasi. Silakan login atau sertakan token Bearer yang valid.\",\n  \"data\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "7. Buku - Tambah Admin (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const j = pm.response.json();",
+              "  if (j.data && j.data.id) { pm.collectionVariables.set('buku_id', j.data.id); }",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kode_buku\": \"BK-API-001\",\n  \"judul\": \"Panduan RESTful API Laravel\",\n  \"penulis\": \"Ricko Zahran Saputra\",\n  \"kategori_id\": 1,\n  \"penerbit_id\": 2,\n  \"tahun_terbit\": 2026,\n  \"stok\": 4,\n  \"deskripsi\": \"Ditambahkan lewat Postman API.\"\n}"
+        },
+        "url": "{{base_url}}/buku"
+      },
+      "response": [
+        {
+          "name": "201 Created",
+          "status": "Created",
+          "code": 201,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Buku baru berhasil ditambahkan.\",\n  \"data\": { \"id\": 13, \"kode_buku\": \"BK-API-001\", \"judul\": \"Panduan RESTful API Laravel\", \"stok\": 4 }\n}"
+        }
+      ]
+    },
+    {
+      "name": "8. Buku - Tambah Ditolak Role Anggota (403)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_anggota}}", "type": "string" }] },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kode_buku\": \"BK-FORBID\",\n  \"judul\": \"Tes Akses Ditolak\",\n  \"penulis\": \"Anggota\",\n  \"kategori_id\": 1,\n  \"penerbit_id\": 1,\n  \"tahun_terbit\": 2026,\n  \"stok\": 1\n}"
+        },
+        "url": "{{base_url}}/buku"
+      },
+      "response": [
+        {
+          "name": "403 Forbidden",
+          "status": "Forbidden",
+          "code": 403,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Akses ditolak. Role Anda tidak memiliki izin untuk mengakses resource ini.\",\n  \"data\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "9. Buku - Validasi Gagal (422)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{base_url}}/buku"
+      },
+      "response": [
+        {
+          "name": "422 Unprocessable Entity",
+          "status": "Unprocessable Entity",
+          "code": 422,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": false,\n  \"message\": \"Validasi input gagal.\",\n  \"data\": { \"kode_buku\": [\"Kode buku wajib diisi.\"], \"judul\": [\"Judul buku wajib diisi.\"] }\n}"
+        }
+      ]
+    },
+    {
+      "name": "10. Buku - Ubah Admin (200)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "PUT",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"kode_buku\": \"BK-API-001\",\n  \"judul\": \"Panduan RESTful API Laravel (Edisi 2)\",\n  \"penulis\": \"Ricko Zahran Saputra\",\n  \"kategori_id\": 1,\n  \"penerbit_id\": 2,\n  \"tahun_terbit\": 2026,\n  \"stok\": 10\n}"
+        },
+        "url": "{{base_url}}/buku/{{buku_id}}"
+      },
+      "response": [
+        {
+          "name": "200 OK - Updated",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Data buku berhasil diperbarui.\",\n  \"data\": { \"id\": 13, \"kode_buku\": \"BK-API-001\", \"judul\": \"Panduan RESTful API Laravel (Edisi 2)\", \"stok\": 10 }\n}"
+        }
+      ]
+    },
+    {
+      "name": "11. Buku - Hapus Admin (200)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "DELETE",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/buku/{{buku_id}}"
+      },
+      "response": [
+        {
+          "name": "200 OK - Deleted",
+          "status": "OK",
+          "code": 200,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Data buku berhasil dihapus.\",\n  \"data\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "12. Peminjaman - Aturan Bisnis Pinjam (201)",
+      "request": {
+        "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token_admin}}", "type": "string" }] },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"anggota_id\": 4,\n  \"tanggal_pinjam\": \"2026-12-18\",\n  \"tanggal_jatuh_tempo\": \"2026-12-25\",\n  \"buku_ids\": [5],\n  \"catatan\": \"Transaksi uji via API Postman.\"\n}"
+        },
+        "url": "{{base_url}}/peminjaman"
+      },
+      "response": [
+        {
+          "name": "201 Created - Peminjaman",
+          "status": "Created",
+          "code": 201,
+          "header": [{ "key": "Content-Type", "value": "application/json" }],
+          "body": "{\n  \"success\": true,\n  \"message\": \"Peminjaman PJM-2026-0004 berhasil dibuat dan stok buku telah dikurangi.\",\n  \"data\": { \"id\": 4, \"kode_peminjaman\": \"PJM-2026-0004\", \"status\": \"dipinjam\", \"total_denda\": 0 }\n}"
+        }
+      ]
+    }
+  ]
+}

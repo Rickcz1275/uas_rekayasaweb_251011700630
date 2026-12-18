@@ -17,7 +17,7 @@ class RoleMiddleware
         }
 
         if (! in_array($user->role, $roles, true)) {
-            if ($request->expectsJson()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Akses ditolak. Role Anda tidak memiliki izin untuk mengakses resource ini.',
